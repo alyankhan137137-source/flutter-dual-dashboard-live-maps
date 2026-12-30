@@ -89,4 +89,28 @@ class BookingRepository {
       return null;
     });
   }
+
+  // Stream all bookings for a customer (History)
+  Stream<List<BookingModel>> streamCustomerBookingsHistory(String customerId) {
+    return _firestore
+        .collection('bookings')
+        .where('customerId', isEqualTo: customerId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+            .map((doc) => BookingModel.fromMap(doc.data(), doc.id))
+            .toList());
+  }
+
+  // Stream all bookings for a provider (History)
+  Stream<List<BookingModel>> streamProviderBookingsHistory(String providerId) {
+    return _firestore
+        .collection('bookings')
+        .where('providerId', isEqualTo: providerId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+            .map((doc) => BookingModel.fromMap(doc.data(), doc.id))
+            .toList());
+  }
 }

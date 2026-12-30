@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../shared/widgets/glass_card.dart';
+import '../../../bookings/providers/booking_provider.dart';
+import '../../../bookings/domain/models/booking_model.dart';
 
-class CustomerHistoryScreen extends StatelessWidget {
+class CustomerHistoryScreen extends ConsumerWidget {
   const CustomerHistoryScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final historyAsync = ref.watch(customerBookingsHistoryProvider);
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -17,13 +22,70 @@ class CustomerHistoryScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            Center(child: Text('No active bookings.')),
-            Center(child: Text('No past bookings.')),
-          ],
+        body: historyAsync.when(
+          data: (bookings) {
+            final activeBookings = bookings.where((b) => 
+                b.status != BookingStatus.completed && 
+                b.status != BookingStatus.cancelled
+            ).toList();
+            
+            final pastBookings = bookings.where((b) => 
+                b.status == BookingStatus.completed || 
+                b.status == BookingStatus.cancelled
+            ).toList();
+
+            return TabBarView(
+              children: [
+                _buildBookingList(activeBookings),
+                _buildBookingList(pastBookings),
+              ],
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, st) => Center(child: Text('Error loading history: $e')),
         ),
       ),
+    );
+  }
+
+  Widget _buildBookingList(List<BookingModel> bookings) {
+    if (bookings.isEmpty) {
+      return const Center(child: Text('No bookings found.'));
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16.0),
+      itemCount: bookings.length,
+      itemBuilder: (context, index) {
+        final booking = bookings[index];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16.0),
+          child: GlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      booking.serviceType == ServiceType.ride ? 'Ride' : 'Delivery',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                    ),
+                    Text(
+                      '\$${booking.estimatedFare.toStringAsFixed(2)}',
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text('Status: ${booking.status.name.toUpperCase()}'),
+                const SizedBox(height: 4),
+                Text('Date: ${booking.createdAt.toString().split('.')[0]}', style: const TextStyle(color: Colors.grey)),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

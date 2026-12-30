@@ -11,6 +11,8 @@ import '../../features/auth/presentation/screens/customer_onboarding_screen.dart
 import '../../features/auth/presentation/screens/provider_onboarding_screen.dart';
 import '../../features/customer/presentation/screens/customer_main_screen.dart';
 import '../../features/provider/presentation/screens/provider_main_screen.dart';
+import '../../features/checkout/presentation/screens/checkout_screen.dart';
+import '../../features/bookings/domain/models/booking_model.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
@@ -103,6 +105,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/provider-home',
         builder: (context, state) => const ProviderMainScreen(),
+      ),
+      GoRoute(
+        path: '/checkout',
+        builder: (context, state) => CheckoutScreen(booking: state.extra as BookingModel),
       ),
     ],
   );

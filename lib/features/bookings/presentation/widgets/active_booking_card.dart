@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../shared/widgets/glass_card.dart';
 import '../../../../shared/widgets/glass_button.dart';
 import '../../domain/models/booking_model.dart';
@@ -68,7 +69,7 @@ class ActiveBookingCard extends ConsumerWidget {
               GlassButton(
                 text: 'Proceed to Checkout',
                 onPressed: () {
-                  // Phase 8: Navigate to checkout
+                  context.push('/checkout', extra: booking);
                 },
               )
           ]

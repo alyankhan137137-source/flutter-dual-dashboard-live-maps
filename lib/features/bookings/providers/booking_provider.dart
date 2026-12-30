@@ -27,6 +27,14 @@ final providerActiveBookingStreamProvider = StreamProvider<BookingModel?>((ref) 
   return repository.streamProviderActiveBooking(user.id);
 });
 
+final customerBookingsHistoryProvider = StreamProvider<List<BookingModel>>((ref) {
+  final user = ref.watch(currentUserProvider).value;
+  if (user == null) return const Stream.empty();
+  
+  final repository = ref.watch(bookingRepositoryProvider);
+  return repository.streamCustomerBookingsHistory(user.id);
+});
+
 final bookingNotifierProvider = StateNotifierProvider<BookingNotifier, AsyncValue<void>>((ref) {
   return BookingNotifier(ref);
 });
