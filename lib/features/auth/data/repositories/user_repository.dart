@@ -1,37 +1,31 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/user_model.dart';
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
-  return UserRepository(FirebaseFirestore.instance);
+  return UserRepository();
 });
 
 class UserRepository {
-  final FirebaseFirestore _firestore;
-
-  UserRepository(this._firestore);
+  // In-Memory mock storage
+  final Map<String, UserModel> _mockUsers = {};
 
   Future<void> createUser(UserModel user) async {
-    await _firestore.collection('users').doc(user.id).set(user.toMap());
+    _mockUsers[user.id] = user;
   }
 
   Future<UserModel?> getUser(String uid) async {
-    final doc = await _firestore.collection('users').doc(uid).get();
-    if (doc.exists && doc.data() != null) {
-      return UserModel.fromMap(doc.data()!, doc.id);
-    }
-    return null;
+    return _mockUsers[uid];
   }
 
   Future<void> updateUserRole(String uid, UserRole role) async {
-    await _firestore.collection('users').doc(uid).update({
-      'role': role.name,
-    });
+    if (_mockUsers.containsKey(uid)) {
+      _mockUsers[uid] = _mockUsers[uid]!.copyWith(role: role);
+    }
   }
 
   Future<void> markOnboardingComplete(String uid) async {
-    await _firestore.collection('users').doc(uid).update({
-      'isOnboardingComplete': true,
-    });
+    if (_mockUsers.containsKey(uid)) {
+      _mockUsers[uid] = _mockUsers[uid]!.copyWith(isOnboardingComplete: true);
+    }
   }
 }

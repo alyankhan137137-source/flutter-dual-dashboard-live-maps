@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../../shared/widgets/glass_card.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../maps/presentation/widgets/custom_map_widget.dart';
@@ -18,15 +19,19 @@ class CustomerHomeScreen extends ConsumerWidget {
     final activeBookingAsync = ref.watch(customerActiveBookingStreamProvider);
     final currentLocation = ref.watch(currentLocationProvider).value;
 
-    Set<Marker> extraMarkers = {};
+    List<Marker> extraMarkers = [];
     if (activeBookingAsync.valueOrNull?.providerLocation != null) {
       final pLoc = activeBookingAsync.valueOrNull!.providerLocation!;
       extraMarkers.add(
         Marker(
-          markerId: const MarkerId('provider_location'),
-          position: LatLng(pLoc.latitude, pLoc.longitude),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
-          infoWindow: const InfoWindow(title: 'Provider Location'),
+          width: 40.0,
+          height: 40.0,
+          point: LatLng(pLoc.latitude, pLoc.longitude),
+          child: const Icon(
+            Icons.directions_car,
+            color: Colors.redAccent,
+            size: 30,
+          ),
         ),
       );
     }

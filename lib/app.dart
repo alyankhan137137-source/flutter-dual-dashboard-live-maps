@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/routing/app_router.dart';
-// import 'features/notifications/services/fcm_service.dart';
+// Offline mock mode
 
 class SwiftRideTrackerApp extends ConsumerStatefulWidget {
   const SwiftRideTrackerApp({super.key});

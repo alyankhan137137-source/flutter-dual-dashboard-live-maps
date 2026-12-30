@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import '../../domain/models/location_model.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import '../../providers/location_provider.dart';
 
 class CustomMapWidget extends ConsumerStatefulWidget {
-  final Set<Marker>? extraMarkers;
-  final Set<Polyline>? polylines;
+  final List<Marker>? extraMarkers;
+  final List<Polyline>? polylines;
   final bool showUserLocation;
   
   const CustomMapWidget({
@@ -21,7 +21,7 @@ class CustomMapWidget extends ConsumerStatefulWidget {
 }
 
 class _CustomMapWidgetState extends ConsumerState<CustomMapWidget> {
-  GoogleMapController? _mapController;
+  final MapController _mapController = MapController();
 
   @override
   Widget build(BuildContext context) {
@@ -37,30 +37,27 @@ class _CustomMapWidgetState extends ConsumerState<CustomMapWidget> {
         }
 
         // Live location update via stream
-        LocationModel? liveLocation;
+        LatLng targetLatLng = LatLng(initialLocation.latitude, initialLocation.longitude);
         if (widget.showUserLocation) {
-          liveLocation = locationStreamAsync.valueOrNull;
-          
-          if (liveLocation != null && _mapController != null) {
-            // Optional: animate camera to follow user
-            // _mapController!.animateCamera(CameraUpdate.newLatLng(
-            //   LatLng(liveLocation.latitude, liveLocation.longitude)
-            // ));
+          final liveLocation = locationStreamAsync.valueOrNull;
+          if (liveLocation != null) {
+            targetLatLng = LatLng(liveLocation.latitude, liveLocation.longitude);
           }
         }
 
-        final targetLatLng = liveLocation != null 
-            ? LatLng(liveLocation.latitude, liveLocation.longitude)
-            : LatLng(initialLocation.latitude, initialLocation.longitude);
-
-        final Set<Marker> allMarkers = {};
+        final List<Marker> allMarkers = [];
         
         if (widget.showUserLocation) {
           allMarkers.add(
             Marker(
-              markerId: const MarkerId('current_location'),
-              position: targetLatLng,
-              infoWindow: const InfoWindow(title: 'You are here'),
+              width: 40.0,
+              height: 40.0,
+              point: targetLatLng,
+              child: const Icon(
+                Icons.my_location,
+                color: Colors.blueAccent,
+                size: 30,
+              ),
             ),
           );
         }
@@ -69,20 +66,25 @@ class _CustomMapWidgetState extends ConsumerState<CustomMapWidget> {
           allMarkers.addAll(widget.extraMarkers!);
         }
 
-        return GoogleMap(
-          initialCameraPosition: CameraPosition(
-            target: targetLatLng,
-            zoom: 15.0,
+        return FlutterMap(
+          mapController: _mapController,
+          options: MapOptions(
+            initialCenter: targetLatLng,
+            initialZoom: 15.0,
           ),
-          myLocationEnabled: false, // Custom implementation instead
-          myLocationButtonEnabled: false,
-          zoomControlsEnabled: false,
-          mapToolbarEnabled: false,
-          markers: allMarkers,
-          polylines: widget.polylines ?? {},
-          onMapCreated: (controller) {
-            _mapController = controller;
-          },
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.example.swift_ride_tracker',
+            ),
+            if (widget.polylines != null && widget.polylines!.isNotEmpty)
+              PolylineLayer(
+                polylines: widget.polylines!,
+              ),
+            MarkerLayer(
+              markers: allMarkers,
+            ),
+          ],
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),

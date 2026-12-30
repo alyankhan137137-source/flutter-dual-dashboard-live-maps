@@ -1,34 +1,40 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  // If Firebase is not initialized, this might throw. We handle it in the UI/providers.
-  return AuthRepository(FirebaseAuth.instance);
+  return AuthRepository();
 });
 
 class AuthRepository {
-  final FirebaseAuth _auth;
+  final _authStateController = StreamController<String?>.broadcast();
+  String? _currentUserUid;
 
-  AuthRepository(this._auth);
+  AuthRepository();
 
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
-  User? get currentUser => _auth.currentUser;
+  Stream<String?> get authStateChanges async* {
+    yield _currentUserUid;
+    yield* _authStateController.stream;
+  }
+  String? get currentUserUid => _currentUserUid;
 
-  Future<UserCredential> signIn(String email, String password) async {
-    return await _auth.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+  Future<String> signIn(String email, String password) async {
+    // Removed artificial delay to make login instant
+    final mockUid = 'mock_uid_${email.hashCode}';
+    _currentUserUid = mockUid;
+    _authStateController.add(_currentUserUid);
+    return mockUid;
   }
 
-  Future<UserCredential> signUp(String email, String password) async {
-    return await _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+  Future<String> signUp(String email, String password) async {
+    // Removed artificial delay to make signup instant
+    final mockUid = 'mock_uid_${email.hashCode}';
+    _currentUserUid = mockUid;
+    _authStateController.add(_currentUserUid);
+    return mockUid;
   }
 
   Future<void> signOut() async {
-    await _auth.signOut();
+    _currentUserUid = null;
+    _authStateController.add(null);
   }
 }
