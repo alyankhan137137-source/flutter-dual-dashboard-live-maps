@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/glass_button.dart';
+import '../../../../core/utils/snackbar_utils.dart';
 import '../../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -25,7 +26,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
     if (email.isNotEmpty && password.isNotEmpty) {
-      ref.read(authNotifierProvider.notifier).login(email, password);
+      ref.read(authNotifierProvider.notifier).login(email, password).then((_) {
+        if (!mounted) return;
+        if (ref.read(authNotifierProvider).hasError) {
+          SnackbarUtils.showError(context, ref.read(authNotifierProvider).error.toString());
+        }
+      });
     }
   }
 
