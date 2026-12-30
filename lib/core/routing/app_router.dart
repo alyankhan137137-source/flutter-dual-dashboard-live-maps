@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/providers/auth_provider.dart';
@@ -10,6 +9,8 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/role_selection_screen.dart';
 import '../../features/auth/presentation/screens/customer_onboarding_screen.dart';
 import '../../features/auth/presentation/screens/provider_onboarding_screen.dart';
+import '../../features/customer/presentation/screens/customer_main_screen.dart';
+import '../../features/provider/presentation/screens/provider_main_screen.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
@@ -97,36 +98,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/customer-home',
-        builder: (context, state) => const PlaceholderScreen(title: 'Customer Dashboard'),
+        builder: (context, state) => const CustomerMainScreen(),
       ),
       GoRoute(
         path: '/provider-home',
-        builder: (context, state) => const PlaceholderScreen(title: 'Provider Dashboard'),
+        builder: (context, state) => const ProviderMainScreen(),
       ),
     ],
   );
 });
 
-// Temporary placeholder for Phase 3
-class PlaceholderScreen extends ConsumerWidget {
-  final String title;
-  const PlaceholderScreen({super.key, required this.title});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () {
-              ref.read(authNotifierProvider.notifier).logout();
-            },
-          )
-        ],
-      ),
-      body: Center(child: Text('Welcome to $title')),
-    );
-  }
-}
+// No placeholder needed anymore.

@@ -51,6 +51,7 @@ dependencies:
   # Utilities
   flutter_local_notifications: ^17.1.2
   shared_preferences: ^2.2.3
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:

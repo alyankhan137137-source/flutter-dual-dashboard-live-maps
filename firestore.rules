@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Rules for 'users' collection
+    match /users/{userId} {
+      // Any authenticated user can read user profiles (needed for showing names in bookings)
+      allow read: if isAuthenticated();
+      // Users can only create or update their own profiles
+      allow create, update: if isOwner(userId);
+      // Users cannot delete profiles directly (should be handled via Cloud Functions/Auth)
+      allow delete: if false;
+    }
+
+    // Rules for 'bookings' collection
+    match /bookings/{bookingId} {
+      // Reading bookings
+      allow read: if isAuthenticated() && (
+        // Allow if the user is the customer who made the booking
+        resource.data.customerId == request.auth.uid ||
+        // Allow if the user is the assigned provider
+        resource.data.providerId == request.auth.uid ||
+        // Allow if the booking is 'requested' (so online providers can see pending requests)
+        resource.data.status == 'requested'
+      );
+
+      // Creating bookings
+      allow create: if isAuthenticated() &&
+        // Only the customer making the request can create it, and they must set themselves as customerId
+        request.resource.data.customerId == request.auth.uid &&
+        // New bookings must start in 'requested' status
+        request.resource.data.status == 'requested';
+
+      // Updating bookings
+      allow update: if isAuthenticated() && (
+        // The customer can update the booking (e.g. to cancel it)
+        resource.data.customerId == request.auth.uid ||
+        // The assigned provider can update it (progress the status)
+        resource.data.providerId == request.auth.uid ||
+        // Any provider can accept a 'requested' booking
+        (resource.data.status == 'requested' &&
+         request.resource.data.status == 'accepted' &&
+         request.resource.data.providerId == request.auth.uid)
+      );
+
+      // Bookings cannot be deleted directly, only marked as 'cancelled'
+      allow delete: if false;
+    }
+  }
+}
