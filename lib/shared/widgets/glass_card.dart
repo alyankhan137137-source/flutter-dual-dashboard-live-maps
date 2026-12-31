@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 class GlassCard extends StatelessWidget {
   final Widget child;
-  final double width;
-  final double height;
+  final double? width;
+  final double? height;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
   final VoidCallback? onTap;
@@ -12,8 +12,8 @@ class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
     required this.child,
-    this.width = double.infinity,
-    this.height = double.infinity,
+    this.width,
+    this.height,
     this.padding = const EdgeInsets.all(16.0),
     this.borderRadius = 16.0,
     this.onTap,
@@ -52,6 +52,7 @@ class GlassCard extends StatelessWidget {
     if (onTap != null) {
       return GestureDetector(
         onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: card,
       );
     }

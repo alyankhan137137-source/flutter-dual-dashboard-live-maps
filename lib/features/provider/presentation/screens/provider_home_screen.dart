@@ -66,44 +66,38 @@ class _ProviderHomeScreenState extends ConsumerState<ProviderHomeScreen> {
           )
         ],
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF8FAFC), Color(0xFFE2E8F0)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      body: ListView(
+        padding: const EdgeInsets.all(16.0),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: GlassCard(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Today\'s Earnings', style: TextStyle(color: Colors.grey)),
+                      const SizedBox(height: 8),
+                      Text('\$0.00', style: Theme.of(context).textTheme.headlineMedium),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: GlassCard(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Completed Jobs', style: TextStyle(color: Colors.grey)),
+                      const SizedBox(height: 8),
+                      Text('0', style: Theme.of(context).textTheme.headlineMedium),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(16.0),
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: GlassCard(
-                    child: Column(
-                      children: [
-                        const Text('Today\'s Earnings', style: TextStyle(color: Colors.grey)),
-                        const SizedBox(height: 8),
-                        Text('\$0.00', style: Theme.of(context).textTheme.headlineMedium),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: GlassCard(
-                    child: Column(
-                      children: [
-                        const Text('Completed Jobs', style: TextStyle(color: Colors.grey)),
-                        const SizedBox(height: 8),
-                        Text('0', style: Theme.of(context).textTheme.headlineMedium),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
             const SizedBox(height: 24),
             // Placeholder for Google Map tracking
             GlassCard(
@@ -181,6 +175,7 @@ class _ProviderHomeScreenState extends ConsumerState<ProviderHomeScreen> {
       padding: const EdgeInsets.only(bottom: 16.0),
       child: GlassCard(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(

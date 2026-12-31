@@ -21,10 +21,9 @@ class WelcomeScreen extends StatelessWidget {
               const Spacer(),
               Hero(
                 tag: 'app_logo',
-                child: Image.asset(
-                  'assets/images/logo.png',
-                  width: 80,
-                  height: 80,
+                child: Icon(
+                  Icons.two_wheeler,
+                  size: 80,
                   color: isDark ? Colors.white : Colors.black,
                 ),
               ),

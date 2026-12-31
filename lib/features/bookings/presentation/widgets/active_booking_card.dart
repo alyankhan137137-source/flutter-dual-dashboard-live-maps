@@ -34,6 +34,7 @@ class ActiveBookingCard extends ConsumerWidget {
 
     return GlassCard(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -46,12 +47,12 @@ class ActiveBookingCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.blueAccent.withValues(alpha: 0.2),
+                  color: Colors.black.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   _getStatusText(booking.status),
-                  style: const TextStyle(color: Colors.blueAccent, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
                 ),
               )
             ],

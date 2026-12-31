@@ -30,13 +30,26 @@ CustomTransitionPage buildPageWithDefaultTransition({
   );
 }
 
+class RouterNotifier extends ChangeNotifier {
+  final Ref _ref;
+
+  RouterNotifier(this._ref) {
+    _ref.listen(authStateProvider, (prev, next) => notifyListeners());
+    _ref.listen(currentUserProvider, (prev, next) => notifyListeners());
+  }
+}
+
 final goRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
-  final userState = ref.watch(currentUserProvider);
+  final notifier = RouterNotifier(ref);
 
   return GoRouter(
     initialLocation: '/',
+    refreshListenable: notifier,
     redirect: (context, state) {
+      // Read state directly without watching so GoRouter is not recreated
+      final authState = ref.read(authStateProvider);
+      final userState = ref.read(currentUserProvider);
+
       final isAuthLoading = authState.isLoading || userState.isLoading;
       
       // Still loading, stay on splash
@@ -77,8 +90,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
-      // If user is fully setup and trying to access auth screens, redirect to their home
-      if (isLoggingIn || isSplash || state.uri.toString() == '/role-selection') {
+      // If user is fully setup and trying to access auth or onboarding screens, redirect to their home
+      final isAuthOrOnboarding = isLoggingIn || 
+                                 isSplash || 
+                                 state.uri.toString() == '/role-selection' ||
+                                 state.uri.toString() == '/customer-onboarding' ||
+                                 state.uri.toString() == '/provider-onboarding';
+                                 
+      if (isAuthOrOnboarding) {
         if (user.role == UserRole.customer) return '/customer-home';
         if (user.role == UserRole.provider) return '/provider-home';
       }

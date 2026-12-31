@@ -15,12 +15,10 @@ class SplashScreen extends StatelessWidget {
           children: [
             Hero(
               tag: 'app_logo',
-              child: Image.asset(
-                'assets/images/logo.png',
-                width: 120,
-                height: 120,
-                // Invert logo for dark mode if it's a black PNG
-                color: isDark ? Colors.white : Colors.black, 
+              child: Icon(
+                Icons.two_wheeler,
+                size: 120,
+                color: isDark ? Colors.white : Colors.black,
               ),
             )
             .animate()

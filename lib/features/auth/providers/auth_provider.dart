@@ -49,6 +49,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
           createdAt: DateTime.now(),
         ));
       }
+      _ref.invalidate(currentUserProvider);
       state = const AsyncValue.data(null);
     } catch (e, st) {
       state = AsyncValue.error(e, st);
@@ -66,6 +67,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
         createdAt: DateTime.now(),
       );
       await _userRepository.createUser(newUser);
+      _ref.invalidate(currentUserProvider);
       state = const AsyncValue.data(null);
     } catch (e, st) {
       state = AsyncValue.error(e, st);

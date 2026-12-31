@@ -46,18 +46,10 @@ class CustomerHomeScreen extends ConsumerWidget {
           )
         ],
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF8FAFC), Color(0xFFE2E8F0)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(16.0),
-          children: [
-            // Placeholder for Google Map
+      body: ListView(
+        padding: const EdgeInsets.all(16.0),
+        children: [
+          // Placeholder for Google Map
             GlassCard(
               height: 250,
               padding: EdgeInsets.zero,
@@ -131,8 +123,9 @@ class CustomerHomeScreen extends ConsumerWidget {
                               }
                             },
                             child: const Column(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.directions_car, size: 48, color: Colors.indigo),
+                                Icon(Icons.directions_car, size: 48, color: Colors.black54),
                                 SizedBox(height: 8),
                                 Text('Ride', style: TextStyle(fontWeight: FontWeight.bold)),
                               ],
@@ -152,8 +145,9 @@ class CustomerHomeScreen extends ConsumerWidget {
                               }
                             },
                             child: const Column(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.local_shipping, size: 48, color: Colors.teal),
+                                Icon(Icons.local_shipping, size: 48, color: Colors.black54),
                                 SizedBox(height: 8),
                                 Text('Delivery', style: TextStyle(fontWeight: FontWeight.bold)),
                               ],
