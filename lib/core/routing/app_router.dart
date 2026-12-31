@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/providers/auth_provider.dart';
@@ -13,6 +14,21 @@ import '../../features/customer/presentation/screens/customer_main_screen.dart';
 import '../../features/provider/presentation/screens/provider_main_screen.dart';
 import '../../features/checkout/presentation/screens/checkout_screen.dart';
 import '../../features/bookings/domain/models/booking_model.dart';
+
+// Helper to provide smooth crossfade transitions for primary screens
+CustomTransitionPage buildPageWithDefaultTransition({
+  required BuildContext context, 
+  required GoRouterState state, 
+  required Widget child,
+}) {
+  return CustomTransitionPage(
+    key: state.pageKey,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(opacity: animation, child: child);
+    },
+  );
+}
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
@@ -72,11 +88,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => const SplashScreen(),
+        pageBuilder: (context, state) => buildPageWithDefaultTransition(
+          context: context, state: state, child: const SplashScreen(),
+        ),
       ),
       GoRoute(
         path: '/welcome',
-        builder: (context, state) => const WelcomeScreen(),
+        pageBuilder: (context, state) => buildPageWithDefaultTransition(
+          context: context, state: state, child: const WelcomeScreen(),
+        ),
       ),
       GoRoute(
         path: '/login',
@@ -88,30 +108,40 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/role-selection',
-        builder: (context, state) => const RoleSelectionScreen(),
+        pageBuilder: (context, state) => buildPageWithDefaultTransition(
+          context: context, state: state, child: const RoleSelectionScreen(),
+        ),
       ),
       GoRoute(
         path: '/customer-onboarding',
-        builder: (context, state) => const CustomerOnboardingScreen(),
+        pageBuilder: (context, state) => buildPageWithDefaultTransition(
+          context: context, state: state, child: const CustomerOnboardingScreen(),
+        ),
       ),
       GoRoute(
         path: '/provider-onboarding',
-        builder: (context, state) => const ProviderOnboardingScreen(),
+        pageBuilder: (context, state) => buildPageWithDefaultTransition(
+          context: context, state: state, child: const ProviderOnboardingScreen(),
+        ),
       ),
       GoRoute(
         path: '/customer-home',
-        builder: (context, state) => const CustomerMainScreen(),
+        pageBuilder: (context, state) => buildPageWithDefaultTransition(
+          context: context, state: state, child: const CustomerMainScreen(),
+        ),
       ),
       GoRoute(
         path: '/provider-home',
-        builder: (context, state) => const ProviderMainScreen(),
+        pageBuilder: (context, state) => buildPageWithDefaultTransition(
+          context: context, state: state, child: const ProviderMainScreen(),
+        ),
       ),
       GoRoute(
         path: '/checkout',
-        builder: (context, state) => CheckoutScreen(booking: state.extra as BookingModel),
+        pageBuilder: (context, state) => buildPageWithDefaultTransition(
+          context: context, state: state, child: CheckoutScreen(booking: state.extra as BookingModel),
+        ),
       ),
     ],
   );
 });
-
-// No placeholder needed anymore.

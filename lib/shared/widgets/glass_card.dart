@@ -23,10 +23,11 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
+    // Cleaner frosted glass (no harsh borders, very subtle monochrome tint)
     Widget card = ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
         child: Container(
           width: width,
           height: height,
@@ -34,21 +35,14 @@ class GlassCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: isDark 
                 ? Colors.white.withValues(alpha: 0.05)
-                : Colors.white.withValues(alpha: 0.4),
+                : Colors.black.withValues(alpha: 0.03), // Subtle dark frost on light backgrounds
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
               color: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.white.withValues(alpha: 0.2),
-              width: 1.5,
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.05),
+              width: 1.0,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10.0,
-                spreadRadius: 1.0,
-              )
-            ],
           ),
           child: child,
         ),
