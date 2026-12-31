@@ -24,17 +24,16 @@ class _ProviderHomeScreenState extends ConsumerState<ProviderHomeScreen> {
     final user = ref.watch(currentUserProvider).value;
     final activeBookingAsync = ref.watch(providerActiveBookingStreamProvider);
     final pendingBookingsAsync = ref.watch(pendingBookingsStreamProvider);
-    
-    // Automatically sync location if there's an active booking that requires it
+
     ref.listen(locationStreamProvider, (previous, next) {
       if (_isOnline && next.value != null) {
         final activeBooking = activeBookingAsync.valueOrNull;
-        if (activeBooking != null && 
-            (activeBooking.status == BookingStatus.accepted || 
-             activeBooking.status == BookingStatus.enRoute || 
+        if (activeBooking != null &&
+            (activeBooking.status == BookingStatus.accepted ||
+             activeBooking.status == BookingStatus.enRoute ||
              activeBooking.status == BookingStatus.inProgress)) {
           ref.read(bookingNotifierProvider.notifier).updateProviderLocation(
-            activeBooking.id, 
+            activeBooking.id,
             next.value!
           );
         }
@@ -98,74 +97,69 @@ class _ProviderHomeScreenState extends ConsumerState<ProviderHomeScreen> {
               ),
             ],
           ),
-            const SizedBox(height: 24),
-            // Placeholder for Google Map tracking
-            GlassCard(
-              height: 200,
-              padding: EdgeInsets.zero,
-              child: const ClipRRect(
-                borderRadius: BorderRadius.all(Radius.circular(16)),
-                child: CustomMapWidget(),
-              ),
+          const SizedBox(height: 24),
+          GlassCard(
+            height: 200,
+            padding: EdgeInsets.zero,
+            child: const ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+              child: CustomMapWidget(),
             ),
-            const SizedBox(height: 24),
-            
-            activeBookingAsync.when(
-              data: (booking) {
-                if (booking != null) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Active Booking',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 16),
-                      ActiveBookingCard(booking: booking, isProvider: true),
-                    ],
-                  );
-                }
-
-                // If no active booking, show pending requests
+          ),
+          const SizedBox(height: 24),
+          activeBookingAsync.when(
+            data: (booking) {
+              if (booking != null) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Incoming Requests',
+                      'Active Booking',
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 16),
-                    if (!_isOnline)
-                      const GlassCard(
-                        child: Center(
-                          child: Text('Go online to receive ride and delivery requests.'),
-                        ),
-                      )
-                    else
-                      pendingBookingsAsync.when(
-                        data: (bookings) {
-                          if (bookings.isEmpty) {
-                            return const GlassCard(
-                              child: Center(
-                                child: Text('Searching for nearby requests...'),
-                              ),
-                            );
-                          }
-                          return Column(
-                            children: bookings.map((b) => _buildRequestCard(b, ref)).toList(),
-                          );
-                        },
-                        loading: () => const Center(child: CircularProgressIndicator()),
-                        error: (e, st) => Text('Error loading requests: $e'),
-                      ),
+                    ActiveBookingCard(booking: booking, isProvider: true),
                   ],
                 );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, st) => Text('Error loading active booking: $e'),
-            ),
-          ],
-        ),
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Incoming Requests',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  if (!_isOnline)
+                    const GlassCard(
+                      child: Center(
+                        child: Text('Go online to receive ride and delivery requests.'),
+                      ),
+                    )
+                  else
+                    pendingBookingsAsync.when(
+                      data: (bookings) {
+                        if (bookings.isEmpty) {
+                          return const GlassCard(
+                            child: Center(
+                              child: Text('Searching for nearby requests...'),
+                            ),
+                          );
+                        }
+                        return Column(
+                          children: bookings.map((b) => _buildRequestCard(b, ref)).toList(),
+                        );
+                      },
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (e, st) => Text('Error loading requests: $e'),
+                    ),
+                ],
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, st) => Text('Error loading active booking: $e'),
+          ),
+        ],
       ),
     );
   }

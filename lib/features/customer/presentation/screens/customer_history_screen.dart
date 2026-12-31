@@ -62,6 +62,7 @@ class CustomerHistoryScreen extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 16.0),
           child: GlassCard(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(

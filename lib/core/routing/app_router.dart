@@ -50,10 +50,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final authState = ref.read(authStateProvider);
       final userState = ref.read(currentUserProvider);
 
-      final isAuthLoading = authState.isLoading || userState.isLoading;
+      // Only show splash if we have NO data yet (initial app load). 
+      final isInitialAuthLoad = authState.isLoading && !authState.hasValue;
+      final isInitialUserLoad = userState.isLoading && !userState.hasValue && authState.value != null;
       
-      // Still loading, stay on splash
-      if (isAuthLoading) return '/';
+      if (isInitialAuthLoad || isInitialUserLoad) return '/';
       
       final isAuth = authState.value != null;
       final user = userState.value;

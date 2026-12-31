@@ -61,78 +61,70 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Checkout')),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF8FAFC), Color(0xFFE2E8F0)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      body: ListView(
+        padding: const EdgeInsets.all(24.0),
+        children: [
+          const Text(
+            'Booking Summary',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(24.0),
-          children: [
-            const Text(
-              'Booking Summary',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          const SizedBox(height: 16),
+          GlassCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildSummaryRow('Base Fare', '\$${widget.booking.estimatedFare.toStringAsFixed(2)}'),
+                const SizedBox(height: 8),
+                _buildSummaryRow('Service Fee', '\$${serviceFee.toStringAsFixed(2)}'),
+                const Divider(height: 32),
+                _buildSummaryRow(
+                  'Total Amount', 
+                  '\$${totalAmount.toStringAsFixed(2)}', 
+                  isTotal: true
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            GlassCard(
-              child: Column(
-                children: [
-                  _buildSummaryRow('Base Fare', '\$${widget.booking.estimatedFare.toStringAsFixed(2)}'),
-                  const SizedBox(height: 8),
-                  _buildSummaryRow('Service Fee', '\$${serviceFee.toStringAsFixed(2)}'),
-                  const Divider(height: 32),
-                  _buildSummaryRow(
-                    'Total Amount', 
-                    '\$${totalAmount.toStringAsFixed(2)}', 
-                    isTotal: true
-                  ),
-                ],
-              ),
+          ),
+          const SizedBox(height: 32),
+          const Text(
+            'Payment Method',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 16),
+          GlassCard(
+            onTap: () {
+              setState(() => _selectedPaymentMethod = 'digital');
+            },
+            padding: const EdgeInsets.all(8),
+            child: ListTile(
+              leading: const Icon(Icons.credit_card, color: Colors.blueAccent),
+              title: const Text('Credit/Debit Card (Mock)'),
+              trailing: _selectedPaymentMethod == 'digital' 
+                  ? const Icon(Icons.check_circle, color: Colors.green) 
+                  : null,
             ),
-            const SizedBox(height: 32),
-            const Text(
-              'Payment Method',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          GlassCard(
+            onTap: () {
+              setState(() => _selectedPaymentMethod = 'cash');
+            },
+            padding: const EdgeInsets.all(8),
+            child: ListTile(
+              leading: const Icon(Icons.money, color: Colors.green),
+              title: const Text('Cash'),
+              trailing: _selectedPaymentMethod == 'cash' 
+                  ? const Icon(Icons.check_circle, color: Colors.green) 
+                  : null,
             ),
-            const SizedBox(height: 16),
-            GlassCard(
-              onTap: () {
-                setState(() => _selectedPaymentMethod = 'digital');
-              },
-              padding: const EdgeInsets.all(8),
-              child: ListTile(
-                leading: const Icon(Icons.credit_card, color: Colors.blueAccent),
-                title: const Text('Credit/Debit Card (Mock)'),
-                trailing: _selectedPaymentMethod == 'digital' 
-                    ? const Icon(Icons.check_circle, color: Colors.green) 
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 12),
-            GlassCard(
-              onTap: () {
-                setState(() => _selectedPaymentMethod = 'cash');
-              },
-              padding: const EdgeInsets.all(8),
-              child: ListTile(
-                leading: const Icon(Icons.money, color: Colors.green),
-                title: const Text('Cash'),
-                trailing: _selectedPaymentMethod == 'cash' 
-                    ? const Icon(Icons.check_circle, color: Colors.green) 
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 48),
-            GlassButton(
-              text: _selectedPaymentMethod == 'cash' ? 'Confirm Cash Payment' : 'Pay Now',
-              isLoading: _isProcessing,
-              onPressed: _processPayment,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 48),
+          GlassButton(
+            text: _selectedPaymentMethod == 'cash' ? 'Confirm Cash Payment' : 'Pay Now',
+            isLoading: _isProcessing,
+            onPressed: _processPayment,
+          ),
+        ],
       ),
     );
   }
