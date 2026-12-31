@@ -28,6 +28,20 @@ class ActiveBookingCard extends ConsumerWidget {
     }
   }
 
+  Widget _getStatusIcon(BookingStatus status) {
+    IconData iconData;
+    switch (status) {
+      case BookingStatus.requested: iconData = Icons.search; break;
+      case BookingStatus.accepted: iconData = Icons.check_circle_outline; break;
+      case BookingStatus.enRoute: iconData = Icons.directions_car; break;
+      case BookingStatus.arrived: iconData = Icons.location_on; break;
+      case BookingStatus.inProgress: iconData = Icons.play_circle_outline; break;
+      case BookingStatus.paymentPending: iconData = Icons.payment; break;
+      default: iconData = Icons.info_outline;
+    }
+    return Icon(iconData, size: 16, color: Colors.blueAccent);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(bookingNotifierProvider.notifier);
@@ -47,12 +61,20 @@ class ActiveBookingCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.blueAccent.withValues(alpha: 0.1),
+                  border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.3)),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  _getStatusText(booking.status),
-                  style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _getStatusIcon(booking.status),
+                    const SizedBox(width: 6),
+                    Text(
+                      _getStatusText(booking.status),
+                      style: const TextStyle(color: Colors.blueAccent, fontWeight: FontWeight.bold, fontSize: 12),
+                    ),
+                  ],
                 ),
               )
             ],
