@@ -25,7 +25,6 @@ class _ServiceSelectionSheetState extends ConsumerState<ServiceSelectionSheet> {
   VehicleCategory _selectedCategory = VehicleCategory.standard;
 
   double _calculateFare() {
-    double base = 10.0;
     if (_selectedType == ServiceType.delivery) {
       if (_selectedCategory == VehicleCategory.bike) return 8.0;
       if (_selectedCategory == VehicleCategory.van) return 25.0;

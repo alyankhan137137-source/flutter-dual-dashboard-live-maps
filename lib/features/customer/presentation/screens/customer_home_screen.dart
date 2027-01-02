@@ -7,7 +7,6 @@ import '../../../auth/providers/auth_provider.dart';
 import '../../../maps/presentation/widgets/custom_map_widget.dart';
 import '../../../maps/providers/location_provider.dart';
 import '../../../bookings/providers/booking_provider.dart';
-import '../../../bookings/domain/models/booking_model.dart';
 import '../../../bookings/presentation/widgets/active_booking_card.dart';
 import '../../../bookings/presentation/widgets/service_selection_sheet.dart';
 
