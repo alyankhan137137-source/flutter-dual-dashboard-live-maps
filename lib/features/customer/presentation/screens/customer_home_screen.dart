@@ -9,6 +9,7 @@ import '../../../maps/providers/location_provider.dart';
 import '../../../bookings/providers/booking_provider.dart';
 import '../../../bookings/domain/models/booking_model.dart';
 import '../../../bookings/presentation/widgets/active_booking_card.dart';
+import '../../../bookings/presentation/widgets/service_selection_sheet.dart';
 
 class CustomerHomeScreen extends ConsumerWidget {
   const CustomerHomeScreen({super.key});
@@ -100,56 +101,33 @@ class CustomerHomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Our Services',
+                    'Request Service',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GlassCard(
-                          onTap: () {
-                            if (currentLocation != null) {
-                              ref.read(bookingNotifierProvider.notifier).requestService(
-                                type: ServiceType.ride,
-                                pickup: currentLocation,
-                                destination: currentLocation,
-                              );
-                            }
-                          },
-                          child: const Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.directions_car, size: 48, color: Colors.black54),
-                              SizedBox(height: 8),
-                              Text('Ride', style: TextStyle(fontWeight: FontWeight.bold)),
-                            ],
+                  GlassCard(
+                    onTap: () {
+                      if (currentLocation != null) {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (ctx) => ServiceSelectionSheet(
+                            pickup: currentLocation,
+                            destination: currentLocation,
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: GlassCard(
-                          onTap: () {
-                            if (currentLocation != null) {
-                              ref.read(bookingNotifierProvider.notifier).requestService(
-                                type: ServiceType.delivery,
-                                pickup: currentLocation,
-                                destination: currentLocation,
-                              );
-                            }
-                          },
-                          child: const Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.local_shipping, size: 48, color: Colors.black54),
-                              SizedBox(height: 8),
-                              Text('Delivery', style: TextStyle(fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                        );
+                      }
+                    },
+                    padding: const EdgeInsets.all(24),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add_circle_outline, size: 32),
+                        SizedBox(width: 16),
+                        Text('Book a Ride or Delivery', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
                   ),
                 ],
               );
