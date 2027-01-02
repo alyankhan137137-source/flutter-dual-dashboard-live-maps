@@ -46,8 +46,10 @@ class BookingNotifier extends StateNotifier<AsyncValue<void>> {
 
   Future<void> requestService({
     required ServiceType type,
+    required VehicleCategory vehicleCategory,
     required LocationModel pickup,
     required LocationModel destination,
+    required double estimatedFare,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -61,8 +63,9 @@ class BookingNotifier extends StateNotifier<AsyncValue<void>> {
         pickupLocation: pickup,
         destinationLocation: destination,
         distance: 5.0, // Mock distance
-        estimatedFare: 15.0, // Mock fare
+        estimatedFare: estimatedFare,
         serviceType: type,
+        vehicleCategory: vehicleCategory,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );

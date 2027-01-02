@@ -16,6 +16,14 @@ enum ServiceType {
   delivery
 }
 
+enum VehicleCategory {
+  standard,
+  premium,
+  xl,
+  bike,
+  van
+}
+
 class BookingModel {
   final String id;
   final String customerId;
@@ -27,6 +35,7 @@ class BookingModel {
   final double distance; // in kilometers
   final double estimatedFare;
   final ServiceType serviceType;
+  final VehicleCategory vehicleCategory;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -41,6 +50,7 @@ class BookingModel {
     required this.distance,
     required this.estimatedFare,
     required this.serviceType,
+    this.vehicleCategory = VehicleCategory.standard,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -56,6 +66,7 @@ class BookingModel {
     double? distance,
     double? estimatedFare,
     ServiceType? serviceType,
+    VehicleCategory? vehicleCategory,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -70,6 +81,7 @@ class BookingModel {
       distance: distance ?? this.distance,
       estimatedFare: estimatedFare ?? this.estimatedFare,
       serviceType: serviceType ?? this.serviceType,
+      vehicleCategory: vehicleCategory ?? this.vehicleCategory,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -87,6 +99,7 @@ class BookingModel {
       'distance': distance,
       'estimatedFare': estimatedFare,
       'serviceType': serviceType.name,
+      'vehicleCategory': vehicleCategory.name,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -109,6 +122,10 @@ class BookingModel {
       serviceType: ServiceType.values.firstWhere(
         (e) => e.name == map['serviceType'],
         orElse: () => ServiceType.ride,
+      ),
+      vehicleCategory: VehicleCategory.values.firstWhere(
+        (e) => e.name == map['vehicleCategory'],
+        orElse: () => VehicleCategory.standard,
       ),
       createdAt: map['createdAt'] != null ? DateTime.parse(map['createdAt']) : DateTime.now(),
       updatedAt: map['updatedAt'] != null ? DateTime.parse(map['updatedAt']) : DateTime.now(),

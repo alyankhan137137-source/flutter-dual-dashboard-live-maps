@@ -6,8 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.swift_ride_tracker"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    compileSdk = 34
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
